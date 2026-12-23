@@ -7,7 +7,7 @@
 
 ## In short
 
-Revamped Exteriors is a two-person exterior remodeling company in southeastern Wisconsin. I built a design tool for its website. A homeowner picks real products and colors, uploads a photo of their house, and sees an AI-edited version with those products on it. They can then request an estimate, and the full design goes to the business by email.
+Revamped Exteriors is an exterior remodeling company in southeastern Wisconsin. I built a design tool for its website. A homeowner picks real products and colors, uploads a photo of their house, and sees an AI-edited version with those products on it. They can then request an estimate, and the full design goes to the business by email.
 
 The hard part wasn't getting AI to change a house. It was getting it to change **only** what the customer asked for.
 

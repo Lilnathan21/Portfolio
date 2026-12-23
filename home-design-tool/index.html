@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home design tool</title>
+<meta name="claude:search" content="A portfolio case study by Nathan Hansen about an AI home design tool for Revamped Exteriors. It explains how homeowners preview new siding, windows and doors on a photo of their own house, and how the AI was taught to change only what was asked. An illustrated house switches between the original, the failed results and the fixed one. Burnt orange and maroon, with mountains.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap">
+<style>
+/* Colors read from revampedexteriors.com on 23 Dec 2026: page orange and maroon, mountain layers, button text; cream, ink and lines from the design tool on it. */
+:root{color-scheme:light;--orange:#D66113;--maroon:#7D1111;--m0:#be8888;--m1:#ad6969;--m2:#9c4a4a;--m3:#8b2b2b;--btn:#5C4C3E;--white:rgba(255,255,255,.93);--bg:#fff;--tint:#faf7f2;--ink:#221d19;--soft:#6b5d52;--line:#e6ddd0;--hot:#D66113}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto}
+h1,h2,h3{letter-spacing:-.015em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900;max-width:17em}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin-bottom:20px}
+h3{font-size:19px;font-weight:700;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}p:last-child{margin-bottom:0}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+.hero{background:var(--orange);color:var(--white);padding-bottom:0}
+.hero p{font-size:20px;font-weight:700;line-height:1.45;margin:18px 0 24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;background:#fff;color:var(--btn);font-weight:700;text-decoration:none}
+.btn:hover{background:var(--ink);color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:8px 32px;margin:22px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.17);list-style:none;font-size:15px}
+.facts b{display:block;font-size:17px}
+
+.scene{display:block;width:100%;margin-block:-1px;height:clamp(290px,40vw,470px);background:var(--orange)}
+.scene *{transition:fill .35s,opacity .35s,stroke .35s}
+.panel{position:relative;background:var(--maroon);color:var(--white);padding:20px max(5vw,16px) 28px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid #ffffff80;background:none;color:#fff;font:600 16px Inter,Arial,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--btn);border-color:#fff}
+#cap{min-height:3.1em;max-width:72ch}
+.note{font-size:14px;opacity:.85;margin-top:8px}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:0;padding:0;list-style:none}
+.steps li{border-top:4px solid var(--hot);padding-top:14px}
+.tint{background:var(--tint)}
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:15px;color:var(--soft);padding:0 20px 10px 0}
+td{vertical-align:top;padding:18px 20px 18px 0;border-top:1px solid var(--line);width:33%}
+td:last-child{font-weight:600}
+.lesson{background:var(--maroon);color:var(--white)}
+.lesson h2{font-size:clamp(28px,4.4vw,46px);max-width:18em}
+.quote{background:#ffffff1f;border-radius:12px;padding:20px 22px;margin:0;font-size:18px;font-weight:600}
+.quote footer{font-weight:400;font-size:14px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin-bottom:10px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);margin:28px 0;align-items:stretch}
+.flow div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.flow i{align-self:center;text-align:center;font-style:normal;font-size:24px;color:var(--hot)}
+.end{background:var(--maroon);color:var(--white)}
+@media(max-width:820px){.steps,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:16px}.two,.steps,.grid,.flow{grid-template-columns:minmax(0,1fr)}.flow i{transform:rotate(90deg);padding:4px}
+.stack thead{display:none}.stack tr{display:block;border-top:1px solid var(--line);padding:16px 0}.stack td{display:block;width:auto;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:14px;font-weight:400;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){.scene *{transition:none}}
+
+/* The drawing. Each state changes only what that AI result changed. */
+#wall{fill:#fbfaf7}#lap{opacity:0}#bat{opacity:1}
+.fas{fill:#241d17}.trim{fill:#241d17}
+[data-s=first] #wall{fill:#a9adb0}[data-s=first] #lap{opacity:1}[data-s=first] #bat{opacity:0}[data-s=first] .trim{fill:#efe3c4}
+[data-s=first] .fas,[data-s=final] .fas,[data-s=second] #fl{fill:#36a0b7}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="in">
+<h1>I taught an AI to change only the parts of a house you asked it to</h1>
+<p>I built a design tool for Revamped Exteriors, a two-person exterior remodeling company in southeastern Wisconsin. Homeowners pick real siding, windows and doors, upload a photo of their house, and see it with those products on it.</p>
+<a class="btn" href="https://revampedexteriors.com/#Design">Open the live tool</a>
+</div></header>
+
+<section aria-label="Illustrated example">
+<svg class="scene" id="scene" data-s="first" viewBox="0 0 1200 470" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="cap">
+<defs>
+<linearGradient id="gls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe4ec"/><stop offset="1" stop-color="#8fb4c4"/></linearGradient>
+<pattern id="pv" width="22" height="20" patternUnits="userSpaceOnUse"><path d="M1 0V20" stroke="#cfc8be" stroke-width="3"/></pattern>
+<pattern id="ph" width="20" height="16" patternUnits="userSpaceOnUse"><path d="M0 15H20" stroke="#7f858a" stroke-width="2.5"/></pattern>
+<clipPath id="shape"><path d="M410 425V250L600 106 790 250V425Z"/></clipPath>
+</defs>
+<rect width="1200" height="470" fill="#D66113"/>
+<svg x="0" y="0" width="1200" height="470" viewBox="0 60 780 305.5"><path d="m 0,0 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l0,480 l-800,0" transform="translate(-3.491,113.1429)" fill="#be8888"/><path d="m 0,30 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l0,450 l-960,0" transform="translate(-4.9806,175.4805)" fill="#ad6969"/><path d="m 0,30 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,15 l20,-15 l0,450 l-1280,0" transform="translate(-18.8086,237.8182)" fill="#9c4a4a"/><path d="m 0,-30 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,15 l0,510 l-1280,0" transform="translate(-9.3618,300.1558)" fill="#8b2b2b"/><path d="m 0,0 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,15 l20,-15 l20,15 l20,15 l20,15 l20,15 l20,15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l20,15 l20,-15 l20,-15 l20,-15 l20,15 l20,-15 l20,-15 l20,15 l0,480 l-1280,0" transform="translate(-11.3754,362.4935)" fill="#7D1111"/></svg>
+<path d="M0 416H1200V470H0Z" fill="#7D1111"/>
+<path d="M560 425H640L690 470H510Z" fill="#be8888"/>
+<path d="M790 425 850 436H470L410 425Z" fill="#221d19" opacity=".35"/>
+<path id="wall" d="M410 425V250L600 106 790 250V425Z"/>
+<g clip-path="url(#shape)"><rect id="bat" x="400" y="110" width="400" height="320" fill="url(#pv)"/><rect id="lap" x="400" y="110" width="400" height="320" fill="url(#ph)"/><path d="M380 262 600 100 820 262V292L600 132 380 292Z" fill="#241a16" opacity=".22"/></g>
+<circle class="trim" cx="600" cy="205" r="25"/><circle cx="600" cy="205" r="18" fill="url(#gls)"/><path d="M600 187V223M582 205H618" stroke="#fff" stroke-width="3"/>
+<g><rect class="trim" x="436" y="292" width="92" height="88"/><rect x="444" y="300" width="76" height="72" fill="url(#gls)"/><path d="M482 300V372M444 336H520" stroke="#fff" stroke-width="4"/></g>
+<g transform="translate(236)"><rect class="trim" x="436" y="292" width="92" height="88"/><rect x="444" y="300" width="76" height="72" fill="url(#gls)"/><path d="M482 300V372M444 336H520" stroke="#fff" stroke-width="4"/></g>
+<rect class="trim" x="560" y="296" width="80" height="129"/><rect x="568" y="304" width="64" height="121" fill="#D66113"/><rect x="578" y="314" width="44" height="34" fill="url(#gls)"/><path d="M578 362H598V410H578ZM602 362H622V410H602Z" fill="#a4470f"/><circle cx="625" cy="372" r="3.5" fill="#f3d9a0"/>
+<path d="M600 78 366 250 372 262 600 95 828 262 834 250Z" fill="#5C4C3E"/>
+<path class="fas" id="fl" d="M600 93 370 262 382 278 600 118Z"/><path class="fas" id="fr" d="M600 93 830 262 818 278 600 118Z"/>
+<g fill="#5C4C3E"><ellipse cx="425" cy="420" rx="34" ry="22"/><ellipse cx="482" cy="424" rx="30" ry="17"/><ellipse cx="722" cy="424" rx="30" ry="17"/><ellipse cx="780" cy="419" rx="34" ry="23"/></g>
+<g fill="#6b5d52"><ellipse cx="418" cy="413" rx="20" ry="11"/><ellipse cx="773" cy="411" rx="20" ry="11"/></g>
+</svg>
+<div class="panel"><div class="in">
+<div class="tabs" id="tabs"><button id="t-original" data-s="original">Original house</button><button id="t-first" data-s="first">First result</button><button id="t-second" data-s="second">After one fix</button><button id="t-final" data-s="final">Final result</button></div>
+<p id="cap" aria-live="polite">The job was new soffit and fascia only. The AI also turned the white vertical siding into gray horizontal siding, and changed the window trim from black to cream.</p>
+<p class="note">A drawing of what happened in testing, not AI output. The fascia is the board along the roof edge.</p>
+<ul class="facts">
+<li><b>Nathan Hansen</b>Design and build, with Claude Code</li>
+<li><b>18–31 August 2026</b>Built and launched</li>
+<li><b>TypeScript, React, Gemini</b>With Vercel, Carrd and Resend</li>
+</ul>
+</div></div>
+</section>
+
+<section class="band"><div class="in two">
+<div><h2>Homeowners buy it before they can see it</h2><p>New siding or windows cost thousands of dollars, and homeowners usually choose from small samples and brochures. It’s hard to picture the result on your own home.</p></div>
+<div><h2>The business starts from zero</h2><p>A basic contact form says “I’m interested in siding” and little else. The first conversation has to cover everything from the beginning.</p></div>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>From choosing products to asking for an estimate</h2>
+<ol class="steps">
+<li><h3>Choose products</h3><p>Siding, windows, doors, soffit and fascia from Mastic, LP SmartSide, ProVia, Marvin, Andersen and Ply Gem.</p></li>
+<li><h3>See a live drawing</h3><p>An illustrated house updates as the choices are made.</p></li>
+<li><h3>Upload a photo</h3><p>The AI returns an edited version of that same house.</p></li>
+<li><h3>Request an estimate</h3><p>The business gets the products, colors, locations and pictures in one email.</p></li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The hard part was getting the AI to leave things alone</h2>
+<p>I tested on real house photos and fixed what went wrong.</p>
+<table class="stack"><thead><tr><th>What went wrong</th><th>Why</th><th>What fixed it</th></tr></thead><tbody>
+<tr><td data-l="What went wrong">Asked to re-side one gable, it covered the brick and stone too</td><td data-l="Why">The instruction said “every wall of the house,” and the AI obeyed</td><td data-l="What fixed it">Ask the customer where the siding goes, and whether it should cover brick or stone</td></tr>
+<tr><td data-l="What went wrong">A peaked entry roof came back flat, with a different front door</td><td data-l="Why">The door was on the “don’t change” list, but the entrance around it was being redrawn</td><td data-l="What fixed it">Protect the whole entrance as one unit</td></tr>
+<tr><td data-l="What went wrong">A soffit and fascia job also changed the siding and window trim</td><td data-l="Why">A long list of exceptions at the bottom was being ignored</td><td data-l="What fixed it">State the scope of the job first</td></tr>
+<tr><td data-l="What went wrong">New fascia appeared on only one side of a gable</td><td data-l="Why">An earlier fix told the AI that changing too little was acceptable</td><td data-l="What fixed it">Make “change all of it” and “change nothing else” equal rules</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band lesson"><div class="in">
+<h2>Say what the job is, not only what it isn’t</h2>
+<div class="two">
+<div><p>Adding more exceptions kept failing. One clear sentence at the top worked.</p><p>The last problem in the table came from a line I had added to solve an earlier one. Fixing one AI behavior can create another, so I kept re-testing on real photos after making changes.</p></div>
+<blockquote class="quote">“THIS JOB REPLACES ONLY the soffit and the fascia. Nothing else on this house is being replaced.”<footer>From the instruction the tool sends to the AI</footer></blockquote>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Other decisions that mattered</h2>
+<div class="grid">
+<div><h3>Color codes, not just names</h3><p>An image model doesn’t know a manufacturer’s name for a color, so the instruction includes an approximate color code. Results are labeled as approximations.</p></div>
+<div><h3>No made-up product facts</h3><p>If a manufacturer doesn’t publish a detail, the catalog leaves it blank.</p></div>
+<div><h3>A failed picture never costs a lead</h3><p>If the AI is unavailable, the customer can carry on to the estimate form.</p></div>
+<div><h3>Costs are limited</h3><p>Each image cost about $0.07 when built. There are visitor and daily limits, with a prepaid balance as the hard stop.</p></div>
+<div><h3>The AI key stays on the server</h3><p>Visitors’ browsers never receive it.</p></div>
+<div><h3>It can’t break the website</h3><p>The tool is isolated, so its styling and the main site’s styling don’t affect each other.</p></div>
+</div>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>How I worked</h2>
+<p>I built this with Claude Code, which wrote most of the code. I set the goals, chose the products, tested the tool on real photos, and judged whether each result was right. I also connected the services that make it work together.</p>
+<div class="flow">
+<div><h3>Carrd</h3><p>The company website. I embedded the tool with a short piece of code, so visitors use it without leaving the site.</p></div><i aria-hidden="true">→</i>
+<div><h3>Vercel</h3><p>Hosts the tool. I stored the Google key here, and a small program uses it to pass each photo along.</p></div><i aria-hidden="true">→</i>
+<div><h3>Google Gemini</h3><p>Edits the photo and sends it back. I set up the API key and billing with Google.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Where it stands</h2><ul class="plain"><li>Live on the company website, with AI previews switched on (checked 23 December 2026).</li><li>The first full test on the live site returned an edited photo in about 10 seconds.</li><li>An estimate request was delivered from start to finish in testing.</li></ul></div>
+<div><h2>What I’d improve next</h2><ul class="plain"><li><b>Test the AI more rigorously.</b> Most checks were one run per photo, and AI results vary. A small round window once disappeared from a photo where it had survived before. I’d run a fixed set of photos several times each and score them.</li><li><b>Add automated tests</b> so a change can’t quietly break something that worked.</li></ul></div>
+</div></section>
+
+<footer class="band end"><div class="in">
+<h2>Try it on a house</h2>
+<p>The tool is free to use on the Revamped Exteriors website.</p>
+<a class="btn" href="https://revampedexteriors.com/#Design">Open the live tool</a>
+</div></footer>
+
+<script>
+{
+const text={
+original:'The house as photographed: white vertical siding, black window trim and black fascia. The job is new soffit and fascia, and nothing else.',
+first:'The job was new soffit and fascia only. The AI also turned the white vertical siding into gray horizontal siding, and changed the window trim from black to cream.',
+second:'Stating the scope first kept the siding and trim as they were. But now the new fascia was missing from one side of the gable.',
+final:'With both rules given equal weight, the new fascia is on both sides and everything else is left alone.'};
+const scene=document.getElementById('scene'),cap=document.getElementById('cap'),tabs=[...document.querySelectorAll('#tabs button')];
+const show=s=>{scene.dataset.s=s;cap.textContent=text[s];tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))};
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
+show('first');
+}
+</script>
+</body>
+</html>

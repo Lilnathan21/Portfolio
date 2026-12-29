@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dump truck ticket app</title>
+<meta name="description" content="A case study by Nathan Hansen: an app that reads dump truck tickets with AI, and tracks revenue, expenses and compliance documents.">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+/* Colors and typefaces come from the app itself. */
+:root{color-scheme:light;--asphalt:#1d2623;--asphalt2:#2a3531;--pale:#c4cdc8;--haul:#c2410c;--glow:#fb8a4c;--ink:#18211d;--soft:#59635e;--page:#fff;--tint:#f2f4f1;--line:#d9ded9;--warn:#8a5a00;--warnbg:#fdf3d8;--paper:#f6efda;--pencil:#39424d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:18px/1.55 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,5.5vw,80px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,Arial,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,68px);font-weight:700;max-width:15em}
+h2{font-size:clamp(30px,4vw,44px);font-weight:700;margin-bottom:18px}
+h3{font-size:24px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}p:last-child{margin-bottom:0}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:12px;max-width:66ch}
+.dark{background:var(--asphalt);color:#fff}
+.tint{background:var(--tint)}
+
+.hero{padding-bottom:0}
+.hero p{font-size:21px;line-height:1.45;color:var(--pale);margin:0 0 14px;max-width:60ch}
+.hero h1+p{margin-top:20px}.hero .facts{margin-top:28px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 40px;margin:0 0 clamp(28px,4vw,48px);padding:0;list-style:none;font-size:16px;color:var(--pale)}
+.facts b{display:block;font-size:18px;color:#fff}
+.shot{border-radius:12px 12px 0 0;overflow:hidden;background:#fff}
+.under{padding-top:16px;padding-bottom:0}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.walk{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
+.phone{border:9px solid var(--asphalt);border-radius:36px;overflow:hidden;max-width:300px;margin:auto}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 22px 58px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--haul);color:#fff;font:600 21px/38px "Barlow Condensed",Arial,sans-serif;text-align:center}
+.steps li:last-child{padding-bottom:0}
+
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px;overflow:hidden;margin:28px 0 14px;background:var(--asphalt);color:#fff}
+.demo svg{display:block;width:100%;height:100%;min-height:270px;background:var(--paper)}
+.say{padding:clamp(20px,3vw,34px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tabs button{min-height:44px;padding:0 17px;border-radius:8px;border:1.5px solid #ffffff70;background:none;color:#fff;font:600 16px Barlow,Arial,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+#got{font:700 40px/1.1 "Barlow Condensed",Arial,sans-serif;margin-bottom:10px;color:var(--glow)}
+#cap{min-height:6.2em}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:16px;font-weight:600;color:var(--soft);padding:0 20px 10px 0}
+td{vertical-align:top;padding:16px 20px 16px 0;border-top:1px solid var(--line)}
+.fix td{width:33%}.fix td:last-child{font-weight:600}
+.score{max-width:860px}.score td:first-child{font-weight:600;width:38%}
+.score td{vertical-align:middle}
+.pips{display:inline-flex;gap:4px;margin-right:12px;vertical-align:middle}
+.pips i{width:13px;height:13px;border-radius:50%;border:2px solid #9aa39e}
+.pips i.on{background:var(--haul);border-color:var(--haul)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.quote{border:0;background:var(--asphalt2);border-radius:12px;padding:24px 26px;margin:0;font-size:21px;font-weight:600;line-height:1.4;align-self:start}
+.quote footer{font-weight:400;font-size:15px;margin-top:12px;color:var(--pale)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr);margin:30px 0 0;align-items:stretch}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;font-size:17px}
+.flow i{align-self:center;text-align:center;font-style:normal;font-size:24px;color:var(--haul)}
+.framed{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.links{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--haul);color:#fff;font-weight:600;text-decoration:none}.btn:hover{background:#9a3412}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin-bottom:10px}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow i{transform:rotate(90deg);padding:4px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){body{font-size:17px}.two,.walk,.grid,.demo{grid-template-columns:minmax(0,1fr)}.demo svg{height:auto;min-height:0}
+.hero picture img{max-width:340px;margin:auto}.hero .shot{background:none}
+.fix thead{display:none}.fix tr{display:block;border-top:1px solid var(--line);padding:16px 0}.fix td{display:block;width:auto;border:0;padding:4px 0}.fix td::before{content:attr(data-l);display:block;font-size:15px;font-weight:400;color:var(--soft)}
+.score .pips{display:none}}
+
+/* The drawing. Each tab shows only what the AI did with it. */
+#marks path{stroke:var(--pencil);stroke-width:6;stroke-linecap:round;fill:none}
+#ghost{opacity:.26}
+#ring,#ring2{fill:none;stroke:var(--haul);stroke-width:4;stroke-dasharray:9 8;opacity:0}
+[data-s=second] #ring,[data-s=second] #ring2,[data-s=final] #ring{opacity:1}
+[data-s=final] #ring{stroke-dasharray:none}
+</style>
+</head>
+<body>
+
+<header class="band dark hero"><div class="in">
+<h1>I built an app that turns dump truck tickets into organized books</h1>
+<p>Dump truck companies run on paper tickets, many of them written in pencil. This app reads a photo of one with AI, fills in the record, and asks a person to check anything it isn’t sure of.</p>
+<p>From there it tracks the revenue each job brings in, the expenses and receipts behind it, and the licenses, inspections and insurance that are about to expire.</p>
+<ul class="facts">
+<li><b>Nathan Hansen</b>Designed and built, with Claude Code</li>
+<li><b>December 23 to 28, 2026</b>First version to private testing</li>
+<li><b>TypeScript, Next.js, PostgreSQL, Claude</b>Hosted on Render and Neon</li>
+</ul>
+<picture class="shot" style="display:block">
+<source media="(max-width:700px)" srcset="phone-review.webp" width="780" height="1688">
+<img src="review-ticket.webp" width="1800" height="1580" alt="The app’s review screen. A photo of a handwritten ticket is on the left. On the right, the form is filled in, with the driver and the number of loads highlighted for a person to check.">
+</picture>
+</div></header>
+<div class="band under"><div class="in"><p style="font-size:15px;color:var(--soft)">A real scan of a ticket I made up. The AI counted the tally marks as 7 loads, then asked for a check. All names and numbers in these pictures are invented.</p></div></div>
+
+<section class="band"><div class="in two">
+<div><h2>Every load starts as paper</h2><p>A ticket records who hauled what, where, and for how long. Someone has to type all of it in later, often from faint handwriting, before anyone can be billed.</p></div>
+<div><h2>A small mistake costs money</h2><p>If a load or an hour is misread, the bill is wrong. So the AI doesn’t only need to read well. It needs to show where it might be wrong.</p></div>
+</div></section>
+
+<section class="band tint"><div class="in walk">
+<div class="phone"><img src="phone-scan.webp" width="780" height="1688" loading="lazy" alt="The scan screen at phone size, with a large Take a photo button and one scanned ticket marked 1 value to check."></div>
+<div><h2>How a ticket becomes a record</h2>
+<ol class="steps">
+<li><h3>Take a photo</h3><p>The driver or the office photographs the ticket.</p></li>
+<li><h3>The AI fills in the form</h3><p>Date, job, truck, driver, loads, tons and hours. If the job is new, it can be added right there.</p></li>
+<li><h3>A person checks it</h3><p>Uncertain values are highlighted beside the photo. Nothing is saved until someone reviews it.</p></li>
+<li><h3>The record does the rest</h3><p>Approved tickets feed the job totals, reports, and a yearly package for the accountant.</p></li>
+</ol></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The money and the paperwork, in one place</h2>
+<div class="grid">
+<div><h3>Revenue</h3><p>Approved tickets add up on their own, using each job’s rate per ton, load or hour. Owners can filter the totals by job, truck, driver or customer.</p></div>
+<div><h3>Expenses</h3><p>Fuel, tires, repairs, insurance and more, sorted into 16 categories. Each can be tied to a truck or job, and the app points out missing receipts.</p></div>
+<div><h3>Compliance documents</h3><p>Commercial licenses, medical certificates, registrations, inspections, permits and insurance. Reminders come 30, 14 and 7 days before one expires, and again on the day.</p></div>
+</div>
+<figure style="margin-top:clamp(36px,5vw,64px)"><div class="framed"><img src="dashboard.webp" width="1600" height="1632" loading="lazy" alt="The app’s dashboard, showing revenue, expenses, tons, loads, items that need attention and documents that expire soon."></div><figcaption>The dashboard, filled with an invented company’s records. Only approved records count toward the totals.</figcaption></figure>
+<p style="font-size:15px;color:var(--soft);margin-top:12px">The app organizes records for an accountant and reminds people of dates. It doesn’t replace a tax professional or guarantee that a company meets every regulation.</p>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>The hard part was five pencil marks</h2>
+<p>Drivers count loads with tally marks. On the first real tickets I tested, the AI couldn’t handle them.</p>
+<div class="demo" id="demo" data-s="first">
+<svg viewBox="0 0 560 330" role="img" aria-label="A drawing of a load table with one group of five tally marks, and faint smudged marks lower down.">
+<g stroke="#a59c82" stroke-width="2"><path d="M40 70H520M40 140H520M40 210H520M40 280H520M150 34V300"/></g>
+<g fill="#5d5742" font-family="Barlow,Arial,sans-serif" font-size="19" font-weight="600"><text x="56" y="56">Load</text><text x="172" y="56">Tally</text><text x="78" y="113">1</text><text x="78" y="183">2</text><text x="78" y="253">3</text></g>
+<g id="marks"><path d="M200 84 197 126M222 82 221 127M245 84 242 125M267 82 266 126M184 121 286 88"/><g id="ghost"><path d="M330 226 327 266M351 224 350 267M374 227 370 265M396 225 394 266M420 228 416 264"/></g></g>
+<rect id="ring" x="172" y="74" width="126" height="62" rx="12"/><rect id="ring2" x="308" y="214" width="130" height="62" rx="12"/>
+</svg>
+<div class="say">
+<div class="tabs" id="tabs"><button data-s="first">First test</button><button data-s="second">After one fix</button><button data-s="final">Final rule</button></div>
+<div aria-live="polite"><p id="got">Loads: blank</p><p id="cap">The AI left the loads out on all 9 scans, and nothing on that field warned that they were missing.</p></div>
+</div></div>
+<p style="font-size:15px;color:var(--soft)">A drawing of the problem, not a real ticket. The faint marks are pencil that rubbed off from another sheet.</p>
+</div></section>
+
+<section class="band tint" style="padding-top:0"><div class="in">
+<table class="fix"><thead><tr><th>What went wrong</th><th>Why</th><th>What fixed it</th></tr></thead><tbody>
+<tr><td data-l="What went wrong">The number of loads was left blank</td><td data-l="Why">The instructions never mentioned tally marks</td><td data-l="What fixed it">Explain how drivers count, and where to look</td></tr>
+<tr><td data-l="What went wrong">Five loads were read as 5, 6, 9 or 10</td><td data-l="Why">Strokes were hard to make out, and faint smudges were counted too</td><td data-l="What fixed it">A crossed group is always exactly five, and pale marks don’t count</td></tr>
+<tr><td data-l="What went wrong">2:45 was read as 2:40, and 7.75 hours as 7.15</td><td data-l="Why">The AI didn’t use the other numbers on the ticket to check its reading</td><td data-l="What fixed it">Check that start, end and total agree, and look again if they don’t</td></tr>
+<tr><td data-l="What went wrong">The driver’s name was often misspelled</td><td data-l="Why">Handwritten names are hard, and the AI doesn’t know who works there</td><td data-l="What fixed it">The app suggests the closest name on the driver list and asks</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What changed after the fixes</h2>
+<p>I scanned three real tickets three times each, before and after. This is how many of the 9 readings were right.</p>
+<table class="score" id="score"><thead><tr><th>Value</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Loads, from tally marks</td><td>0</td><td>9</td></tr>
+<tr><td>Total hours</td><td>5</td><td>9</td></tr>
+<tr><td>End time</td><td>6</td><td>9</td></tr>
+<tr><td>Start time</td><td>8</td><td>9</td></tr>
+<tr><td>Driver’s name</td><td>3</td><td>4</td></tr>
+<tr><td>Ticket, job and truck numbers, location, date</td><td>9</td><td>9</td></tr>
+</tbody></table>
+<p style="margin-top:22px"><b>What this doesn’t prove:</b> all three tickets used the same form, and I tuned the fixes on them. Tickets from other companies are the next test. Names are still often misread, but the wrong ones were always marked for checking.</p>
+</div></section>
+
+<section class="band dark"><div class="in two">
+<div><h2>A wrong answer you can see beats a blank you can’t</h2><p>The wrong times and names were already highlighted, so a person would catch them. The missing loads were worse, because nothing showed they were missing.</p><p>That’s why reading well isn’t enough. For each value, the AI also has to say how sure it is and why.</p></div>
+<blockquote class="quote">“A person checks every ‘medium’ and ‘low’ value against the photo, so an honest ‘low’ is far more useful than a confident mistake.”<footer>From the instructions the app sends to the AI</footer></blockquote>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Other decisions that mattered</h2>
+<div class="grid">
+<div><h3>The cheaper AI was enough</h3><p>I ran two Claude models on three invented tickets. Both read every value correctly, at about 0.12¢ a scan and 3.4¢. I chose the cheaper one. Real tickets cost about 0.17¢.</p></div>
+<div><h3>Companies are kept apart twice</h3><p>The app checks who is asking, and the database checks again. A mistake in one layer doesn’t expose another company’s records.</p></div>
+<div><h3>The price of gravel isn’t income</h3><p>A quarry’s ticket shows what the material cost. The app always asks a person before a price like that is counted as money earned.</p></div>
+<div><h3>Backups were tested by restoring one</h3><p>That turned up a step the online database would have refused. It’s fixed, and a test copy matched the original.</p></div>
+<div><h3>Joining is by invitation</h3><p>Every scan costs money, so each company joins with a link that works once and has a monthly limit.</p></div>
+<div><h3>Changes leave a trail</h3><p>Tickets are voided, not deleted. The database itself logs each change.</p></div>
+</div>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>How I worked</h2>
+<p>I built this with Claude Code, which wrote most of the code. I decided what the app should do, supplied real tickets to test it on, settled how the work should be billed in the records, and chose the AI model. I also set up the accounts and services that run it.</p>
+<div class="flow">
+<div><h3>Phone or computer</h3><p>Sends the photo to the app.</p></div><i aria-hidden="true">→</i>
+<div><h3>Render</h3><p>Runs the app and keeps the AI key away from visitors.</p></div><i aria-hidden="true">→</i>
+<div><h3>Claude</h3><p>Reads the photo and returns each value with how sure it is.</p></div><i aria-hidden="true">→</i>
+<div><h3>Neon</h3><p>Stores the records and the encrypted photos.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Where it stands</h2><ul class="plain"><li>Online in private testing since December 28, 2026.</li><li>The first scan on the live app took 13 seconds.</li><li>63 automated tests check it, including that one company can’t see another’s records.</li><li>The first outside tester is being set up, so there are no results from daily use yet.</li></ul></div>
+<div><h2>What I’d improve next</h2><ul class="plain"><li><b>Test more kinds of tickets.</b> I want printed, faded and longer tickets from several companies, scored the same way.</li><li><b>Try it on real phones,</b> on a job site, in sunlight and on a weak signal. So far I’ve only checked it at phone size on a computer.</li><li><b>Measure the time saved</b> against typing the same tickets in.</li></ul></div>
+</div></section>
+
+<footer class="band dark"><div class="in">
+<h2>The code is private while it’s being tested</h2>
+<p>I’m happy to walk through how it works.</p>
+<p class="links"><a class="btn" href="https://www.linkedin.com/in/nathan-hansen-a915b0295/">Message me on LinkedIn</a><a href="https://github.com/Lilnathan21/Portfolio">See my other projects</a></p>
+</div></footer>
+
+<script>
+{
+const text={
+first:['Loads: blank','The AI left the loads out on all 9 scans, and nothing on that field warned that they were missing.'],
+second:['Loads: 5, 6, 9 or 10','Told to count tally marks, it tried. But it miscounted the strokes and included the faint marks, so the same five loads came back as different numbers.'],
+final:['Loads: 5, every time','A crossed group is always exactly five, and pale marks don’t count. All 9 scans were right, and the app still asks a person to confirm the count.']};
+const demo=document.getElementById('demo'),got=document.getElementById('got'),cap=document.getElementById('cap'),tabs=[...document.querySelectorAll('#tabs button')];
+const show=s=>{demo.dataset.s=s;[got.textContent,cap.textContent]=text[s];tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))};
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
+show('first');
+document.querySelectorAll('#score tbody td:not(:first-child)').forEach(td=>{const n=+td.textContent;td.className='num';td.innerHTML=`<span class="pips" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>${n} of 9`});
+}
+</script>
+</body>
+</html>

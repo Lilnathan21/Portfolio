@@ -3,7 +3,7 @@
 **Role:** Designed and built by Nathan Hansen, using Claude Code as the coding partner  
 **Built:** December 23 to 28, 2026  
 **Tools:** TypeScript, Next.js, PostgreSQL, Claude API, Render, Neon  
-**Case study with pictures:** https://lilnathan21.github.io/Portfolio/dump-truck-ticket-app/
+**Case study with pictures:** https://lilnathan21.github.io/Portfolio/DumpTruckTicketApp/
 
 The code is private while the app is being tested.
 

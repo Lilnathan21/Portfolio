@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page moved</title>
+<script>
+// Two project folders were renamed. Links to the old addresses still work.
+{
+const moved={'home-design-tool':'HomeDesignTool','dump-truck-ticket-app':'DumpTruckTicketApp'};
+const parts=location.pathname.split('/');
+if(moved[parts[2]]){parts[2]=moved[parts[2]];if(parts.length===3)parts.push('');location.replace(parts.join('/')+location.search+location.hash)}
+}
+</script>
+<style>body{margin:0;padding:12vh 6vw;font:18px/1.6 system-ui,Arial,sans-serif;color:#18211d}h1{line-height:1.15}a{color:#9a3412}</style>
+</head>
+<body>
+<h1>This page isn’t here</h1>
+<p>These are my projects:</p>
+<ul>
+<li><a href="/Portfolio/HomeDesignTool/">Home design tool</a></li>
+<li><a href="/Portfolio/DumpTruckTicketApp/">Dump truck ticket app</a></li>
+</ul>
+</body>
+</html>

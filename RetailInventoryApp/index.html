@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail inventory app</title>
+<meta name="description" content="A case study by Nathan Hansen: an inventory app for independent stores that shows what to reorder, what is already on the way, and who changed each count.">
+<meta name="claude:search" content="A portfolio case study by Nathan Hansen about StockPilot, a retail inventory and barcode app for independent stores. It explains how owners see what to reorder, includes a working sample store, and tells how the phone camera scanner was fixed. Black and white with red, yellow, blue and green stock levels.">
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(fonts/hanken-grotesk-latin-variable.woff2) format("woff2")}
+/* Colors and typeface come from the app itself. Red, yellow, blue and green only mean a stock level there. */
+:root{color-scheme:light;--ink:#121212;--ink2:#262625;--pale:#c9c9c5;--soft:#5c5c5a;--page:#fff;--tint:#f4f4f1;--line:#dededa;--out:#d0281c;--low:#f0a818;--way:#2463d6;--ok:#1b7c43}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:18px/1.55 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,5.5vw,80px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.025em;font-weight:600}
+h1{font-size:clamp(35px,5.4vw,62px);line-height:1.05;max-width:17em}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:18px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.01em;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}p:last-child{margin-bottom:0}
+img{display:block;width:100%;height:auto}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+figure{margin:0}figcaption,.note{font-size:15px;color:var(--soft);max-width:66ch}figcaption{margin-top:12px}
+.dark{background:var(--ink);color:#fff}
+.tint{background:var(--tint)}
+
+.hero{padding-bottom:0}
+.hero p{font-size:20px;line-height:1.45;color:var(--pale);max-width:60ch}
+.hero h1+p{margin-top:20px}.hero .links{margin:24px 0 30px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 40px;margin:0 0 clamp(28px,4vw,48px);padding:0;list-style:none;font-size:16px;color:var(--pale)}
+.facts b{display:block;font-size:18px;font-weight:600;color:#fff}
+.shot{display:block;border-radius:12px 12px 0 0;overflow:hidden;background:#fff}
+.under{padding-top:16px;padding-bottom:0}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.walk{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
+.phone{border:9px solid var(--ink);border-radius:36px;overflow:hidden;max-width:300px;margin:auto;background:#fff}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 22px 58px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;font-size:18px;line-height:38px;text-align:center}
+.steps li:last-child{padding-bottom:0}
+
+.store{display:block;width:100%;height:780px;margin:26px 0 20px;border:1px solid var(--ink);border-radius:12px;background:#fff}
+.tries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 40px;margin:0;padding:0;list-style:none}
+.tries b{display:block;font-weight:600}
+
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px;overflow:hidden;margin:28px 0 14px;background:var(--ink);color:#fff}
+.demo svg{display:block;width:100%;height:100%;min-height:290px;background:#e6e6e1}
+.say{padding:clamp(20px,3vw,34px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tabs button{min-height:44px;padding:0 17px;border-radius:8px;border:1.5px solid #ffffff70;background:none;color:#fff;font:600 16px "Hanken Grotesk",Arial,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+#got{font-size:34px;line-height:1.12;font-weight:600;letter-spacing:-.025em;margin-bottom:10px}
+#cap{min-height:7.8em}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-size:16px;font-weight:600;color:var(--soft);padding:0 20px 10px 0}
+td{vertical-align:top;padding:16px 20px 16px 0;border-top:1px solid var(--line)}
+.fix td{width:33%}.fix td:last-child{font-weight:600}
+.score{max-width:960px}.score td:first-child{font-weight:600;width:42%}
+.score td{vertical-align:middle}
+.pips{display:inline-flex;gap:3px;margin-right:12px;vertical-align:middle}
+.pips i{width:12px;height:12px;border-radius:50%;border:2px solid #a3a39e}
+.pips i.on{background:var(--out);border-color:var(--out)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.quote{border:0;background:var(--ink2);border-radius:12px;padding:24px 26px;margin:0;font-size:21px;font-weight:600;line-height:1.4;align-self:start}
+.quote footer{font-weight:400;font-size:15px;margin-top:12px;color:var(--pale)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr) 36px minmax(0,1fr);margin:30px 0 0;align-items:stretch}
+.flow div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;font-size:17px}
+.flow i{align-self:center;text-align:center;font-style:normal;font-size:24px}
+.framed{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.links{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:#fff;color:var(--ink);font-size:18px;font-weight:600;text-decoration:none}.btn:hover{background:var(--pale)}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin-bottom:10px}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow i{transform:rotate(90deg);padding:4px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pips{display:none}}
+@media(max-width:700px){body{font-size:17px}.two,.walk,.grid,.demo,.tries{grid-template-columns:minmax(0,1fr)}.demo svg{height:auto;min-height:0}
+.hero p{font-size:18px}.hero .shot{background:none;border-radius:0}.hero .shot img{max-width:340px;margin:auto;border-radius:12px 12px 0 0}
+#try{padding-inline:10px}#try h2,#try p,#try ol{padding-inline:6px}.store{height:640px}
+.fix thead{display:none}.fix tr{display:block;border-top:1px solid var(--line);padding:16px 0}.fix td{display:block;width:auto;border:0;padding:4px 0}.fix td::before{content:attr(data-l);display:block;font-size:15px;font-weight:400;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* The drawing: four pictures from the camera. Each tab shows what the app did with them. */
+.off,.read,.skip{opacity:0}
+[data-s=first] .off,[data-s=second] .f:not(:first-of-type) .off{opacity:1}
+[data-s=final] .read,[data-s=final] .skip,[data-s=second] .f:first-of-type .skip{opacity:1}
+[data-s=first] #got{color:#ff8b80}[data-s=second] #got{color:var(--low)}[data-s=final] #got{color:#63cf8f}
+</style>
+</head>
+<body>
+
+<header class="band dark hero"><div class="in">
+<h1>I built an app that tells store owners what to reorder before they run out</h1>
+<p>Many small stores keep track of stock with a clipboard, a spreadsheet or memory. With StockPilot, staff scan what comes in and goes out, and the owner sees what’s out, what’s low, and what’s already on the way.</p>
+<p>Every change to a count is kept with who made it and when, so a missing item has a trail to follow.</p>
+<p class="links"><a class="btn" href="#try">Try the sample store</a></p>
+<ul class="facts">
+<li><b>Nathan Hansen</b>Designed and built, with Claude Code</li>
+<li><b>December 28, 2026 to January 1, 2027</b>First version to scanning on a phone</li>
+<li><b>TypeScript, Next.js, PostgreSQL</b>Works with a phone camera</li>
+</ul>
+<picture class="shot">
+<source media="(max-width:700px)" srcset="phone-dashboard.webp" width="780" height="1520">
+<img src="dashboard.webp" width="1800" height="1450" alt="The app’s dashboard. Four colored tiles count the products that are out of stock, low, on the way and well stocked. Below them, a list shows what needs ordering and how many to order.">
+</picture>
+</div></header>
+<div class="band under"><div class="in"><p class="note">The real app with an invented store’s records. Every count, price and supplier in these pictures is made up.</p></div></div>
+
+<section class="band"><div class="in two">
+<div><h2>An empty shelf is a lost sale</h2><p>Owners often find out something is gone when a customer asks for it. By then the sale is lost, and the next delivery may be days away.</p></div>
+<div><h2>“Low” is only half the answer</h2><p>A list of low items doesn’t say which ones were already ordered. Without that, someone orders the same thing twice, or assumes somebody else did it.</p></div>
+</div></section>
+
+<section class="band tint"><div class="in walk">
+<div class="phone"><img src="phone-scan.webp" width="780" height="1640" loading="lazy" alt="The scan screen at phone size. Mario Kart 8 Deluxe shows 13 in stock in a green block, with 7 on the sales floor and 6 in the backroom."></div>
+<div><h2>How a scan becomes an order</h2>
+<ol class="steps">
+<li><h3>Scan the barcode</h3><p>Use a phone’s camera, or type the number. The count comes up, split by sales floor and backroom.</p></li>
+<li><h3>Add, sell or return it</h3><p>The count changes right there. A mistake can be undone, and the undo is recorded too.</p></li>
+<li><h3>See what needs ordering</h3><p>At or under its minimum, a product moves to the order list with a suggested amount.</p></li>
+<li><h3>Check the delivery in</h3><p>Once ordered, it shows as on the way, with a due date. When the box arrives, the app compares it with the order, so a short one gets noticed.</p></li>
+</ol></div>
+</div></section>
+
+<section class="band" id="try"><div class="in">
+<h2>Try the sample store</h2>
+<p>This is a simplified copy of the app that runs inside this page. Click anything. The counts change only for you, and everything in it is made up.</p>
+<iframe class="store" src="sample.html" title="StockPilot sample store" loading="lazy"></iframe>
+<ol class="tries">
+<li><b>Sell one</b>Open Scan and click Mario Kart 8 Deluxe. One sale turns it from green to yellow.</li>
+<li><b>Reorder it</b>Go to Low stock and press Order. It moves to Already on order, with a due date.</li>
+<li><b>Take the delivery</b>Press It arrived and count the box. The stock goes back up.</li>
+</ol>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>The stock, the orders and the staff, in one place</h2>
+<div class="grid">
+<div><h3>A history that stays whole</h3><p>Each change keeps the person, the time, the place, and the count before and after. Entries can’t be edited or deleted, only corrected with a new one.</p></div>
+<div><h3>Ten reports</h3><p>What came in, what went out, what was damaged or missing, and what the stock is worth. Each one downloads as a spreadsheet file or a PDF.</p></div>
+<div><h3>The right access for each person</h3><p>Owners, managers and employees have their own sign-ins. What the store pays its suppliers stays hidden from employees.</p></div>
+</div>
+<figure style="margin-top:clamp(36px,5vw,64px)"><div class="framed"><img src="history.webp" width="1500" height="1166" loading="lazy" alt="The stock history, listing each change with who made it, the number of units, the count before and after, and the location."></div><figcaption>The stock history for the invented store.</figcaption></figure>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The hard part was a camera with nothing to read</h2>
+<p>Once the first version was done, scanning worked on the computer. Then I tried it on my iPhone.</p>
+<div class="demo" id="demo" data-s="second">
+<svg viewBox="0 0 560 360" role="img" aria-labelledby="got cap">
+<defs>
+<g id="room"><rect width="248" height="156" rx="8" fill="#cfcfc8"/><path d="M0 112H248V148a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8Z" fill="#a9a9a1"/></g>
+<g id="box"><path d="M0 0H92V74H0Z" fill="#c69a63"/><path d="M0 0 14-14H106L92 0Z" fill="#dab17c"/><path d="M92 0 106-14V60L92 74Z" fill="#a67d49"/></g>
+<g id="dark"><rect width="248" height="156" rx="8" fill="#121212"/><text x="124" y="84" text-anchor="middle" fill="#c9c9c5" font-size="18" font-weight="600">Camera off</text></g>
+<g id="skipped"><rect x="8" y="122" width="96" height="27" rx="5" fill="#fff"/><text x="56" y="141" text-anchor="middle" fill="#121212" font-size="16" font-weight="600">No code</text></g>
+</defs>
+<g font-family="Hanken Grotesk,Arial,sans-serif">
+<g class="f" transform="translate(24 16)"><use href="#room"/><g class="skip"><use href="#skipped"/></g><g class="off"><use href="#dark"/></g></g>
+<g class="f" transform="translate(288 16)"><use href="#room"/><use href="#box" x="190" y="62"/><path d="M248 0h48v156h-48z" fill="#e6e6e1"/><g class="skip"><use href="#skipped"/></g><g class="off"><use href="#dark"/></g></g>
+<g class="f" transform="translate(24 188)"><use href="#room"/><use href="#box" x="122" y="50"/><g class="skip"><use href="#skipped"/></g><g class="off"><use href="#dark"/></g></g>
+<g class="f" transform="translate(288 188)"><use href="#room"/><use href="#box" x="72" y="44"/><rect x="84" y="60" width="68" height="44" fill="#fff"/><path d="M91 66V98M96 66V98M104 66V98M109 66V98M118 66V98M123 66V98M131 66V98M138 66V98M145 66V98" stroke="#121212" stroke-width="3"/><g class="read"><rect x="78" y="54" width="80" height="56" rx="4" fill="none" stroke="#1b7c43" stroke-width="5"/><rect x="8" y="122" width="74" height="27" rx="5" fill="#1b7c43"/><text x="45" y="141" text-anchor="middle" fill="#fff" font-size="16" font-weight="600">Read</text></g><g class="off"><use href="#dark"/></g></g>
+</g>
+</svg>
+<div class="say">
+<div class="tabs" id="tabs"><button data-s="first">First phone test</button><button data-s="second">After one fix</button><button data-s="final">Final version</button></div>
+<div aria-live="polite"><p id="got">On for a flash, then off</p><p id="cap">With a trusted address, the camera opened. But the first picture had no barcode in it, and the scanning package treated that as a crash. It shut the camera off and said nothing.</p></div>
+</div></div>
+<p class="note">A drawing of the problem: four pictures in a row from the camera, as someone moves it toward a box.</p>
+
+<table class="fix" style="margin-top:clamp(36px,5vw,64px)"><thead><tr><th>What went wrong</th><th>Why</th><th>What fixed it</th></tr></thead><tbody>
+<tr><td data-l="What went wrong">In an early build, the camera opened but never read a code</td><td data-l="Why">The screen started it twice, and the two shared one video and stopped each other</td><td data-l="What fixed it">Start the camera once, and only after the screen has settled</td></tr>
+<tr><td data-l="What went wrong">The iPhone refused to open the camera</td><td data-l="Why">Most likely the test address, whose certificate the phone didn’t trust</td><td data-l="What fixed it">Use a trusted address, and offer a photo of the barcode as a backup</td></tr>
+<tr><td data-l="What went wrong">The camera flashed on, then shut off</td><td data-l="Why">The scanning package crashed on the first picture without a barcode in it</td><td data-l="What fixed it">Replace that part, so a picture with no barcode is skipped</td></tr>
+<tr><td data-l="What went wrong">Nothing said what had happened</td><td data-l="Why">The package closed the camera without reporting an error</td><td data-l="What fixed it">Say why the camera stopped, and offer to try again</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band dark"><div class="in two">
+<div><h2>Nothing to read isn’t an error</h2><p>A camera spends most of its time pointed at no barcode at all. The earlier checks always had one in view, so they never saw the most ordinary moment: the second before you aim.</p><p>The fix came with a new automated test for that moment. I then scanned on my iPhone again, and the camera stayed on.</p></div>
+<blockquote class="quote">“The camera was turned off. Another app may be using it.”<footer>One of the messages the app shows now, where it used to show nothing</footer></blockquote>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Checking that the tests would notice</h2>
+<p>A test that can’t fail proves nothing. So three protections were switched off, one at a time, in a copy of the app. This is how many of the 27 tests it had then failed.</p>
+<table class="score" id="score"><thead><tr><th>Switched off</th><th>Tests that failed</th></tr></thead><tbody>
+<tr><td>Keeping each store’s records separate</td><td>19</td></tr>
+<tr><td>Checking what an employee may do</td><td>3</td></tr>
+<tr><td>Letting only one person change a count at a time</td><td>2</td></tr>
+</tbody></table>
+<p style="margin-top:22px"><b>What this doesn’t prove:</b> tests only catch what they look for. The ones in place passed while the camera was failing on my phone. The app has 56 tests now, but changes to the camera still need trying on a real phone.</p>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>Other decisions that mattered</h2>
+<div class="grid">
+<div><h3>Color means one thing</h3><p>Red is out, yellow is low, blue is on the way, green is well stocked. Nothing else uses them for decoration, and the level is always written out too.</p></div>
+<div><h3>The last one sells once</h3><p>If two people sell the last unit at the same moment, only one goes through. Stock can’t drop below zero.</p></div>
+<div><h3>A double tap counts once</h3><p>Each action carries its own key. If the Wi‑Fi drops and the phone tries again, the change isn’t recorded twice.</p></div>
+<div><h3>Stores are kept apart twice</h3><p>The app checks who is asking, and the database checks again. A mistake in one layer doesn’t expose another store’s records.</p></div>
+<div><h3>A manual entry isn’t called a sale</h3><p>Marking an item sold by hand is labeled that way everywhere. Only a connected register can record a real sale.</p></div>
+<div><h3>Backups are tested by restoring one</h3><p>An automated test backs up a store, restores it, and checks that the copy matches and still works.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>How I worked</h2>
+<p>I built this with Claude Code, which wrote the code. I set out what the app should do, and asked for low items to show whether they’re already on order. I tested the scanner on my own phone and reported what failed. I also compared three designs, then chose the layout and the color blocks for stock levels.</p>
+<div class="flow">
+<div><h3>Phone or computer</h3><p>Reads the barcode and sends the change.</p></div><i aria-hidden="true">→</i>
+<div><h3>Next.js app</h3><p>Checks who is asking and what they’re allowed to do.</p></div><i aria-hidden="true">→</i>
+<div><h3>PostgreSQL</h3><p>Updates the count and adds the change to the permanent history.</p></div><i aria-hidden="true">→</i>
+<div><h3>Owner’s dashboard</h3><p>Shows what’s out, what’s low and what’s on the way.</p></div>
+</div>
+</div></section>
+
+<section class="band tint"><div class="in two">
+<div><h2>Where it stands</h2><ul class="plain"><li>A working build, tested with an invented store’s records. It isn’t online, and no store uses it yet.</li><li>Live camera scanning worked on my iPhone on January 1, 2027.</li><li>56 automated tests check it, including that one store can’t see another’s records.</li><li>A register can send its sales to the app, but no register brand is connected yet.</li></ul></div>
+<div><h2>What I’d improve next</h2><ul class="plain"><li><b>Run it in one real store</b> for a few weeks, then compare its counts with what’s on the shelf.</li><li><b>Connect a register,</b> so sales come off the count without anyone scanning twice.</li><li><b>Try more equipment.</b> Handheld scanners have only been simulated, and the camera has been tried on one phone.</li></ul></div>
+</div></section>
+
+<footer class="band dark"><div class="in">
+<h2>The code is private for now</h2>
+<p>I’m happy to walk through how it works.</p>
+<p class="links"><a class="btn" href="https://www.linkedin.com/in/nathan-hansen-a915b0295/">Message me on LinkedIn</a><a href="https://github.com/Lilnathan21/Portfolio">See my other projects</a></p>
+</div></footer>
+
+<script>
+{
+const text={
+first:['The camera was blocked','Safari refused to open it. The test address used a security certificate my own computer had made, which an iPhone doesn’t trust.'],
+second:['On for a flash, then off','With a trusted address, the camera opened. But the first picture had no barcode in it, and the scanning package treated that as a crash. It shut the camera off and said nothing.'],
+final:['It stays on until it reads','A picture with no barcode is skipped, and the app looks at the next one. If the camera does stop, the app says why and offers to try again.']};
+const demo=document.getElementById('demo'),got=document.getElementById('got'),cap=document.getElementById('cap'),tabs=[...document.querySelectorAll('#tabs button')];
+const show=s=>{demo.dataset.s=s;[got.textContent,cap.textContent]=text[s];tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))};
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
+show('second');
+document.querySelectorAll('#score tbody td:last-child').forEach(td=>{const n=+td.textContent;td.className='num';td.innerHTML=`<span class="pips" aria-hidden="true">${Array.from({length:27},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>${n} of 27`});
+}
+</script>
+</body>
+</html>

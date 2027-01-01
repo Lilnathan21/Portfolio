@@ -1,4 +1,4 @@
-# I built an app that tells store owners what to reorder before they run out
+# I built an app that helps business owners track stock and stay organized
 
 **Role:** Designed and built by Nathan Hansen, using Claude Code as the coding partner  
 **Built:** December 28, 2026 to January 1, 2027  
